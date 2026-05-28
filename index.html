@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech Connect Day 2026</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: #f7f7f5;
+  color: #1a1a1a;
+  line-height: 1.45;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+
+header.hero {
+  background: linear-gradient(135deg, #1f2937 0%, #3b0764 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 20px 18px;
+  margin-bottom: 16px;
+}
+header.hero h1 { margin: 0 0 4px; font-size: 1.35rem; letter-spacing: -.01em; }
+header.hero .sub { opacity: .8; font-size: .85rem; }
+header.hero .meta { margin-top: 10px; font-size: .8rem; opacity: .75; }
+
+.countdown {
+  margin-top: 14px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.countdown .label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.countdown .value { font-size: 1.1rem; font-weight: 600; margin-top: 2px; }
+.countdown .now { color: #a7f3d0; }
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.btn {
+  font-size: .8rem;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #e0ddd5;
+  background: #fff;
+  cursor: pointer;
+  color: #1a1a1a;
+}
+.btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.btn.ghost { background: transparent; }
+
+.legend { display:flex; gap: 12px; font-size:.72rem; color:#666; margin-bottom: 10px; flex-wrap: wrap; }
+.legend .dot { display:inline-block; width: 10px; height:10px; border-radius:3px; vertical-align: middle; margin-right: 5px; }
+
+.session {
+  background: #fff;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  position: relative;
+  transition: box-shadow .15s;
+}
+.session.current {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+}
+.session.next { border-color: #2563eb; }
+.session.past { opacity: .55; }
+.session.break { background: #fafaf7; }
+
+.row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: .85rem;
+  color: #555;
+  white-space: nowrap;
+}
+.duration { font-size: .7rem; color: #999; font-weight: 400; margin-left: 4px; }
+.title { font-weight: 600; font-size: .98rem; margin: 2px 0 6px; }
+.tag {
+  display: inline-block;
+  font-size: .65rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-left: 6px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.tag.now { background: #dcfce7; color: #166534; }
+.tag.next { background: #dbeafe; color: #1e3a8a; }
+.tag.break { background: #f1f1ec; color: #666; }
+
+.items { margin: 8px 0 0; padding: 0; list-style: none; }
+.items li {
+  font-size: .85rem;
+  color: #333;
+  padding: 5px 0 5px 14px;
+  position: relative;
+  border-top: 1px solid #f3f3f0;
+}
+.items li:first-child { border-top: 0; }
+.items li::before {
+  content:"";
+  position: absolute;
+  left: 0; top: 12px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+.speaker { color: #777; font-weight: 400; font-size: .78rem; }
+
+.actions { margin-top: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.check {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .78rem; color: #555; cursor: pointer; user-select: none;
+}
+.check input { accent-color: #16a34a; }
+
+.notes-toggle {
+  font-size: .75rem; color: #2563eb; cursor: pointer; background: none; border: 0; padding: 2px 4px;
+}
+.notes {
+  display: none;
+  margin-top: 8px;
+  width: 100%;
+  min-height: 70px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: inherit;
+  font-size: .85rem;
+  resize: vertical;
+  background: #fcfcfa;
+}
+.notes.open { display: block; }
+.saved { font-size: .68rem; color: #16a34a; margin-left: 4px; opacity: 0; transition: opacity .2s; }
+.saved.show { opacity: 1; }
+
+.footer-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.linkbtn {
+  font-size: .78rem;
+  color: #555;
+  background: #fff;
+  border: 1px solid #e0ddd5;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .wrap { padding: 10px; }
+  header.hero { padding: 16px 14px; }
+  header.hero h1 { font-size: 1.15rem; }
+  .session { padding: 11px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Tech Connect Day 2026</h1>
+  <div class="sub">AI in Action: From Ideas to Impact</div>
+  <div class="meta">01.06.2026. &middot; Zagreb &middot; Mozaik Centar, dvorana VODA</div>
+  <div class="countdown" id="countdown">
+    <div class="label" id="cdLabel">Do početka</div>
+    <div class="value" id="cdValue">—</div>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="btn active" data-filter="all">Sve</button>
+  <button class="btn" data-filter="upcoming">Nadolazeće</button>
+  <button class="btn ghost" id="resetBtn" title="Resetiraj 'odslušano' i bilješke">Reset</button>
+</div>
+
+<div class="legend">
+  <span><span class="dot" style="background:#16a34a"></span>Trenutno</span>
+  <span><span class="dot" style="background:#2563eb"></span>Sljedeće</span>
+</div>
+
+<div id="sessions"></div>
+
+<div class="footer-actions">
+  <button class="linkbtn" id="exportBtn">Izvezi bilješke (.txt)</button>
+  <button class="linkbtn" id="scrollNowBtn">Skoči na trenutnu</button>
+</div>
+
+</div>
+
+<script>
+// Conference is on 2026-06-01, Europe/Zagreb (CEST = UTC+2)
+const CONF_DATE = "2026-06-01";
+const TZ_OFFSET = "+02:00";
+
+const sessions = [
+  { id: "welcome", start: "08:30", end: "09:00", title: "Welcome — TECH Talks uz kavu",
+    location: "Predvorje Mozaik Centra (ispred dvorane VODA)", type: "break" },
+  { id: "open", start: "09:00", end: "09:30", title: "OTVARANJE KONFERENCIJE",
+    items: [
+      { t: "Ivan Gabrić", s: "predsjednik Uprave, IN2 grupa" },
+      { t: "Katarina Šiber Makar", s: "viša potpredsjednica za poslovni razvoj, Juniper Group" },
+      { t: "Igor Vukelić", s: "Integrations and Business Excellence direktor, Juniper Group" },
+    ]
+  },
+  { id: "panel1", start: "09:30", end: "10:15",
+    title: "PANEL: AI Tranzicija — Kako će izgledati poslovanje budućnosti?",
+    items: [
+      { t: "Moderator: Luka Škacan", s: "IN2" },
+      { t: "Ivan Džolan", s: "HPA IN2" },
+      { t: "Jasna Bošnjak", s: "SG18 IN2" },
+      { t: "Krešimir Kondža", s: "MCS Grupa" },
+      { t: "Anisa Zahirović Jugo", s: "HR IN2" },
+    ]
+  },
+  { id: "poc", start: "10:20", end: "11:05", title: "AI u praksi / POC SHOWCASES",
+    items: [
+      { t: "Kako napraviti brzi POC (production ready) odmah nakon sastanaka s klijentom", s: "Josip Madunić / HPA IN2" },
+      { t: "Brzi razvoj internih aplikacija", s: "Ivan Džolan / HPA IN2" },
+      { t: "Novi produkcijski izvještajni sustav s report marketplace-a", s: "Sven Čičak / MCS Grupa" },
+    ]
+  },
+  { id: "break1", start: "11:05", end: "11:15", title: "Coffee Break", type: "break" },
+  { id: "daily", start: "11:15", end: "12:15", title: "AI u svakodnevnom radu",
+    items: [
+      { t: "AI kao član tima: Iskustva rada s Copilot agentima u stvarnim projektima", s: "Dalibor Malek / SG18 IN2" },
+      { t: "Claude/Cursor Skills", s: "Franjo Mišetić, Daniel Lovrinov, Josip Madunić / HPA IN2" },
+      { t: "Strukturiranje MD fajlova u velikom razvojnom timu s ciljem osiguravanja kvalitete", s: "Daniel Lovrinov / HPA IN2" },
+    ]
+  },
+  { id: "legacy", start: "12:15", end: "12:45", title: "AI + LEGACY: modernizacija sustava",
+    items: [
+      { t: "Modernizacija legacy aplikacija: upgrade Angular-a i migracija s ExtJS-a uz pomoć AI", s: "Marko Škvorc / IGEA (15 min)" },
+      { t: "Kad legacy postane crna kutija: kako AI vraća znanje u softversku tvrtku", s: "Mijo Vedrina / IN2 SG18 (15 min)" },
+    ]
+  },
+  { id: "lunch", start: "12:45", end: "13:15", title: "Lunch & Networking", type: "break" },
+  { id: "llm", start: "13:15", end: "14:00", title: "LLM u praksi",
+    items: [
+      { t: "Self-hosted LLM: iskustva kroz implementaciju i primjena", s: "Nikola Martić / IGEA (15 min)" },
+      { t: "IN2brain", s: "Damir Crnica (15 min)" },
+      { t: "Retrieval Augmented Generation (RAG) — Concepts, Architecture & Applications", s: "Damir Rep / SG18 IN2 (15 min)" },
+    ]
+  },
+  { id: "org", start: "14:00", end: "14:45", title: "AI u organizaciji i poslovanju — predavanje i panel",
+    items: [
+      { t: "Testiranje pomoću AI", s: "Luka Crnković (15 min)" },
+      { t: "Panel: Višedimenzionalni pogled na uvođenje i upotrebu AI alata u odjelu Razvoj proizvoda", s: "Moderator: Bojan Buić · Panelisti: Veljko Vuković, Hrvoje Pozder, Domagoj Alaber" },
+    ]
+  },
+  { id: "break2", start: "14:45", end: "15:00", title: "Coffee Break", type: "break" },
+  { id: "domains", start: "15:00", end: "15:45", title: "AI u domenama: studije slučaja",
+    items: [
+      { t: "AI u GIS", s: "Darko Boto / IGEA" },
+      { t: "Agentski razvoj na legacy projektu pomoću Claude Code agenata i skillova", s: "Franjo Mišetić / HPA IN2" },
+      { t: "AI transformacija procesa i produkta kroz IRI financiran projekt", s: "Krešimir Kondža / MCS Grupa" },
+    ]
+  },
+  { id: "lightning", start: "15:45", end: "16:15", title: "Lightning talks: AI u praksi i budućnost razvoja",
+    items: [
+      { t: "AI Helpdesk asistent u praksi", s: "Damjan Kodre / IN2 Koper" },
+      { t: "Na valu umjetne inteligencije: Vodič za preživljavanje junior developera", s: "Mijo Šepović" },
+    ]
+  },
+  { id: "closing", start: "16:15", end: "16:30", title: "Closing",
+    items: [ { t: "Ivan Gabrić", s: "CEO" } ]
+  },
+];
+
+function toDate(time) {
+  return new Date(`${CONF_DATE}T${time}:00${TZ_OFFSET}`);
+}
+function fmtDur(ms) {
+  const s = Math.max(0, Math.floor(ms/1000));
+  const d = Math.floor(s/86400);
+  const h = Math.floor((s%86400)/3600);
+  const m = Math.floor((s%3600)/60);
+  const sec = s%60;
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m ${sec}s`;
+  if (m > 0) return `${m}m ${sec}s`;
+  return `${sec}s`;
+}
+function durMin(a,b) {
+  const ms = toDate(b) - toDate(a);
+  return Math.round(ms/60000);
+}
+
+function getStatus(now) {
+  let current = null, next = null;
+  for (const s of sessions) {
+    const start = toDate(s.start), end = toDate(s.end);
+    if (now >= start && now < end) current = s;
+    if (now < start && !next) next = s;
+  }
+  return { current, next };
+}
+
+const container = document.getElementById("sessions");
+const STORAGE = "tcd2026:";
+let currentFilter = "all";
+
+function render() {
+  const now = new Date();
+  const { current, next } = getStatus(now);
+  container.innerHTML = "";
+
+  for (const s of sessions) {
+    const start = toDate(s.start), end = toDate(s.end);
+    const isPast = now >= end;
+    const isCurrent = current && current.id === s.id;
+    const isNext = next && next.id === s.id;
+
+    if (currentFilter === "upcoming" && isPast) continue;
+
+    const div = document.createElement("div");
+    div.className = "session"
+      + (isCurrent ? " current" : "")
+      + (isNext ? " next" : "")
+      + (isPast ? " past" : "")
+      + (s.type === "break" ? " break" : "");
+    div.dataset.id = s.id;
+
+    const dur = durMin(s.start, s.end);
+    let tags = "";
+    if (isCurrent) tags += `<span class="tag now">SADA</span>`;
+    else if (isNext) tags += `<span class="tag next">SLJEDEĆE</span>`;
+    if (s.type === "break") tags += `<span class="tag break">PAUZA</span>`;
+
+    let itemsHtml = "";
+    if (s.items && s.items.length) {
+      itemsHtml = `<ul class="items">` + s.items.map(i =>
+        `<li>${i.t}${i.s ? ` <span class="speaker">— ${i.s}</span>` : ""}</li>`
+      ).join("") + `</ul>`;
+    }
+    let locHtml = s.location ? `<div class="speaker" style="margin-top:4px">${s.location}</div>` : "";
+
+    const attended = localStorage.getItem(STORAGE + "attended:" + s.id) === "1";
+    const noteVal = localStorage.getItem(STORAGE + "note:" + s.id) || "";
+
+    div.innerHTML = `
+      <div class="row">
+        <div class="time">${s.start}–${s.end}<span class="duration"> ${dur}m</span></div>
+        <div>${tags}</div>
+      </div>
+      <div class="title">${s.title}</div>
+      ${locHtml}
+      ${itemsHtml}
+      ${s.type !== "break" ? `
+      <div class="actions">
+        <label class="check"><input type="checkbox" data-attend="${s.id}" ${attended ? "checked" : ""}> Odslušano</label>
+        <button class="notes-toggle" data-toggle="${s.id}">${noteVal ? "Bilješke ✎" : "+ Bilješke"}</button>
+        <span class="saved" data-saved="${s.id}">spremljeno</span>
+      </div>
+      <textarea class="notes" data-note="${s.id}" placeholder="Vaše bilješke za ovu sesiju...">${noteVal}</textarea>
+      ` : ""}
+    `;
+    container.appendChild(div);
+  }
+
+  container.querySelectorAll("[data-attend]").forEach(cb => {
+    cb.addEventListener("change", e => {
+      localStorage.setItem(STORAGE + "attended:" + e.target.dataset.attend, e.target.checked ? "1" : "0");
+    });
+  });
+  container.querySelectorAll("[data-toggle]").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.dataset.toggle;
+      const ta = container.querySelector(`[data-note="${id}"]`);
+      ta.classList.toggle("open");
+      if (ta.classList.contains("open")) ta.focus();
+    });
+  });
+  container.querySelectorAll("[data-note]").forEach(ta => {
+    if (ta.value.trim()) ta.classList.add("open");
+    let timer;
+    ta.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        localStorage.setItem(STORAGE + "note:" + ta.dataset.note, ta.value);
+        const saved = container.querySelector(`[data-saved="${ta.dataset.note}"]`);
+        if (saved) {
+          saved.classList.add("show");
+          setTimeout(() => saved.classList.remove("show"), 1200);
+        }
+      }, 400);
+    });
+  });
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const first = toDate(sessions[0].start);
+  const last = toDate(sessions[sessions.length-1].end);
+  const { current, next } = getStatus(now);
+  const label = document.getElementById("cdLabel");
+  const value = document.getElementById("cdValue");
+
+  if (now < first) {
+    label.textContent = "Do početka konferencije";
+    value.textContent = fmtDur(first - now);
+    value.classList.remove("now");
+  } else if (now >= last) {
+    label.textContent = "Konferencija završila";
+    value.textContent = "Hvala što ste bili dio Tech Connect Day 2026!";
+    value.classList.remove("now");
+  } else if (current) {
+    label.textContent = `Trenutno: ${current.title}`;
+    value.innerHTML = `Završava za <span class="now">${fmtDur(toDate(current.end) - now)}</span>`;
+  } else if (next) {
+    label.textContent = `Sljedeće: ${next.title}`;
+    value.textContent = `Počinje za ${fmtDur(toDate(next.start) - now)}`;
+    value.classList.remove("now");
+  }
+}
+
+document.querySelectorAll(".btn[data-filter]").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".btn[data-filter]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    currentFilter = b.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Obrisati sve bilješke i 'odslušano' oznake?")) return;
+  for (const s of sessions) {
+    localStorage.removeItem(STORAGE + "attended:" + s.id);
+    localStorage.removeItem(STORAGE + "note:" + s.id);
+  }
+  render();
+});
+
+document.getElementById("scrollNowBtn").addEventListener("click", () => {
+  const now = new Date();
+  const { current, next } = getStatus(now);
+  const target = current || next || sessions[0];
+  const el = container.querySelector(`[data-id="${target.id}"]`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  let out = `Tech Connect Day 2026 — Bilješke\n${"=".repeat(40)}\n\n`;
+  for (const s of sessions) {
+    const note = localStorage.getItem(STORAGE + "note:" + s.id);
+    const attended = localStorage.getItem(STORAGE + "attended:" + s.id) === "1";
+    if (note || attended) {
+      out += `${s.start}–${s.end}  ${s.title}\n`;
+      if (attended) out += `[odslušano]\n`;
+      if (note) out += `${note}\n`;
+      out += `\n`;
+    }
+  }
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "tech-connect-2026-biljeske.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+render();
+updateCountdown();
+setInterval(updateCountdown, 1000);
+setInterval(render, 60000);
+</script>
+</body>
+</html>
